@@ -31,6 +31,7 @@ return [
         ['label' => 'Konten Halaman', 'route' => 'operator.website.edit', 'aktif' => 'operator.website.*', 'ikon' => 'sparkles'],
         ['label' => 'Berita & Agenda', 'route' => 'operator.berita.index', 'aktif' => 'operator.berita.*', 'ikon' => 'megaphone'],
         ['label' => 'Galeri', 'route' => 'operator.galeri.index', 'aktif' => 'operator.galeri.*', 'ikon' => 'photo'],
+        ['label' => 'Ucapan Hari Besar', 'route' => 'operator.ucapan.index', 'aktif' => 'operator.ucapan.*', 'ikon' => 'star'],
 
         ['judul' => 'Laporan'],
         ['label' => 'Absensi Guru', 'route' => 'operator.absensi-guru.index', 'ikon' => 'clock'],
