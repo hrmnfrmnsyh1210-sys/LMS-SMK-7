@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\LogAktivitas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -107,5 +108,24 @@ class LoginTest extends TestCase
     {
         $this->actingAs($this->operator())->post('/logout')->assertRedirect('/login');
         $this->assertGuest();
+    }
+
+    public function test_tamu_dapat_mengakses_berkas_publik_tanpa_redirect_login(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('website/logo.png', 'dummy-logo');
+
+        $this->get('/berkas/website/logo.png')
+            ->assertOk()
+            ->assertSessionMissing('url.intended');
+    }
+
+    public function test_login_tidak_mengarahkan_ke_url_aset_atau_gambar(): void
+    {
+        $user = $this->operator();
+
+        $this->withSession(['url.intended' => url('/berkas/website/logo.png')])
+            ->post('/login', ['username' => $user->username, 'password' => 'password'])
+            ->assertRedirect(route('operator.dashboard'));
     }
 }

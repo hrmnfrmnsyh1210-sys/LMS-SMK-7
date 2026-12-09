@@ -21,6 +21,9 @@ Route::get('berita/{berita:slug}', [WebsiteController::class, 'beritaShow'])->na
 Route::get('galeri', [WebsiteController::class, 'galeri'])->name('web.galeri');
 Route::post('tanya-ai', [WebsiteController::class, 'tanyaAi'])->middleware('throttle:ai-publik')->name('web.tanya-ai');
 
+// Fallback penyajian file disk public bila symlink storage:link tidak tersedia.
+Route::get('berkas/{path}', BerkasController::class)->where('path', '.*')->name('berkas');
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
     Route::post('login', [LoginController::class, 'store'])->middleware('throttle:20,1');
@@ -34,9 +37,6 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::get('profil/password', [ProfilController::class, 'password'])->name('profil.password');
     Route::put('profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password.update');
-
-    // Fallback penyajian file bila storage:link tidak tersedia.
-    Route::get('berkas/{path}', BerkasController::class)->where('path', '.*')->name('berkas');
 
     Route::middleware('ganti.password')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'redirect'])->name('dashboard');

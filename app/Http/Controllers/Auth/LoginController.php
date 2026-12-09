@@ -26,6 +26,11 @@ class LoginController extends Controller
         $user->forceFill(['last_login' => now()])->save();
         ActivityLogger::log('login', "Login sebagai {$user->label_role}", $user);
 
+        $intended = $request->session()->get('url.intended');
+        if (is_string($intended) && preg_match('/\.(?:png|jpe?g|gif|webp|svg|ico|css|js|woff2?|ttf|map)(\?.*)?$/i', $intended)) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route($user->dashboardRoute()));
     }
 
