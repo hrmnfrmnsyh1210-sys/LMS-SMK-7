@@ -25,10 +25,10 @@ class DashboardController extends Controller
         $guru = $request->user()->guru;
         $pengampuIds = Pengampu::tahunAktif()->where('guru_id', $guru->id)->pluck('id');
 
-        $jadwalHariIni = Jadwal::with(['pengampu.mapel', 'pengampu.kelas', 'absensiGuru' => fn ($q) => $q->whereDate('tanggal', today())])
-            ->whereIn('pengampu_id', $pengampuIds)
+        $jadwalHariIni = Jadwal::with(['pengampu.mapel', 'pengampu.kelas', 'guru', 'kelas', 'absensiGuru' => fn ($q) => $q->whereDate('tanggal', today())])
+            ->untukGuru($guru->id)
             ->where('hari', self::HARI[now()->dayOfWeekIso])
-            ->orderBy('jam_mulai')
+            ->urutWaktu()
             ->get();
 
         $perluDinilai = PengumpulanTugas::with(['siswa', 'tugas.pengampu.mapel', 'tugas.pengampu.kelas'])

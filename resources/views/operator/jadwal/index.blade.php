@@ -32,17 +32,19 @@
                         @forelse ($jadwal->get($hari, collect()) as $j)
                             <li class="group flex items-start justify-between gap-2 px-3 py-2 text-sm">
                                 <div>
-                                    <div class="font-medium text-slate-800">{{ $j->jam }} · {{ $j->pengampu->mapel->nama_mapel }}</div>
+                                    <div class="font-medium text-slate-800">{{ $j->jam }} · {{ $j->nama_kegiatan }}</div>
                                     <div class="text-xs text-slate-500">
-                                        {{ $mode === 'kelas' ? $j->pengampu->guru->nama : $j->pengampu->kelas->nama_kelas }}
+                                        {{ $mode === 'kelas' ? $j->nama_guru : $j->nama_kelas }}
                                         @if ($j->ruang) · {{ $j->ruang }} @endif
                                     </div>
                                 </div>
                                 <div class="flex shrink-0 gap-1">
-                                    <a href="{{ route('operator.jadwal.edit', $j) }}" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" title="Ubah">
-                                        <x-icon name="pencil" class="h-4 w-4" />
-                                    </a>
-                                    <x-confirm :action="route('operator.jadwal.destroy', $j)" message="Jadwal {{ $j->pengampu->mapel->nama_mapel }} {{ $hari }} {{ $j->jam }} akan dihapus."
+                                    @if ($j->pengampu_id)
+                                        <a href="{{ route('operator.jadwal.edit', $j) }}" class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" title="Ubah">
+                                            <x-icon name="pencil" class="h-4 w-4" />
+                                        </a>
+                                    @endif
+                                    <x-confirm :action="route('operator.jadwal.destroy', $j)" message="Jadwal {{ $j->nama_kegiatan }} {{ $hari }} {{ $j->jam }} akan dihapus."
                                                button-class="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600">
                                         <x-icon name="trash" class="h-4 w-4" />
                                     </x-confirm>

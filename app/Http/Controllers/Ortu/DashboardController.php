@@ -49,10 +49,12 @@ class DashboardController extends Controller
             'kelas' => $kelas,
             'semuaAnak' => $semuaAnak,
             'ringkasan' => $semuaAnak->firstWhere('siswa.id', $anak->id)['ringkasan'],
-            'jadwalHariIni' => Jadwal::with(['pengampu.mapel', 'pengampu.guru'])
-                ->whereIn('pengampu_id', $pengampuIds)
+            'jadwalHariIni' => Jadwal::with(['pengampu.mapel', 'pengampu.guru', 'guru', 'kelas'])
+                ->where(fn ($q) => $q
+                    ->whereIn('pengampu_id', $pengampuIds)
+                    ->when($kelas, fn ($k) => $k->orWhere(fn ($c) => $c->whereNull('pengampu_id')->where('kelas_id', $kelas->id))))
                 ->where('hari', DashboardSiswa::HARI[now()->dayOfWeekIso])
-                ->orderBy('jam_mulai')
+                ->urutWaktu()
                 ->get(),
             'tugasBelum' => $this->akademik->tugasBelumQuery($anak, $pengampuIds)->limit(5)->get(),
             'perhatian' => Presensi::with('pengampu.mapel')

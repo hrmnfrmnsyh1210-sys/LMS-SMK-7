@@ -76,25 +76,33 @@
                 @forelse ($jadwalHariIni as $j)
                     <li class="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
                         <span class="flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-blue-50 text-xs font-semibold text-blue-700">
-                            {{ substr($j->jam_mulai, 0, 5) }}<span class="font-normal text-blue-400">{{ substr($j->jam_selesai, 0, 5) }}</span>
+                            {{ $j->jam_singkat_mulai }}<span class="font-normal text-blue-400">{{ $j->jam_singkat_selesai }}</span>
                         </span>
                         <div class="min-w-0 flex-1">
-                            <a href="{{ route('guru.kelas.show', $j->pengampu) }}" class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">{{ $j->pengampu->mapel->nama_mapel }}</a>
-                            <div class="text-xs text-slate-500">{{ $j->pengampu->kelas->nama_kelas }}@if ($j->ruang) · {{ $j->ruang }}@endif</div>
+                            @if ($j->pengampu)
+                                <a href="{{ route('guru.kelas.show', $j->pengampu) }}" class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">{{ $j->pengampu->mapel->nama_mapel }}</a>
+                            @else
+                                <div class="truncate text-sm font-semibold text-slate-700">{{ $j->nama_kegiatan }}</div>
+                            @endif
+                            <div class="text-xs text-slate-500">{{ $j->nama_kelas }}@if ($j->ruang) · {{ $j->ruang }}@endif</div>
                         </div>
-                        @php $absen = $j->absensiGuru->first(); @endphp
-                        @if (! $absen)
-                            <form method="POST" action="{{ route('guru.absensi.masuk', $j) }}">
-                                @csrf
-                                <button type="submit" class="btn-primary btn-sm">Masuk Kelas</button>
-                            </form>
-                        @elseif (! $absen->jam_keluar)
-                            <form method="POST" action="{{ route('guru.absensi.keluar', $j) }}">
-                                @csrf
-                                <button type="submit" class="btn-danger btn-sm">Keluar</button>
-                            </form>
+                        @if ($j->pengampu)
+                            @php $absen = $j->absensiGuru->first(); @endphp
+                            @if (! $absen)
+                                <form method="POST" action="{{ route('guru.absensi.masuk', $j) }}">
+                                    @csrf
+                                    <button type="submit" class="btn-primary btn-sm">Masuk Kelas</button>
+                                </form>
+                            @elseif (! $absen->jam_keluar)
+                                <form method="POST" action="{{ route('guru.absensi.keluar', $j) }}">
+                                    @csrf
+                                    <button type="submit" class="btn-danger btn-sm">Keluar</button>
+                                </form>
+                            @endif
+                            <a href="{{ route('guru.presensi.form', $j->pengampu) }}" class="btn-secondary btn-sm">Presensi</a>
+                        @else
+                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shrink-0">Wali Kelas</span>
                         @endif
-                        <a href="{{ route('guru.presensi.form', $j->pengampu) }}" class="btn-secondary btn-sm">Presensi</a>
                     </li>
                 @empty
                     <li class="py-6 text-center text-sm text-slate-500">Tidak ada jadwal mengajar hari ini.</li>

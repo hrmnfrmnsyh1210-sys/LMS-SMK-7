@@ -87,9 +87,13 @@ class AkademikSiswaService
      */
     public function jadwal(Siswa $siswa): Collection
     {
-        return Jadwal::with(['pengampu.mapel', 'pengampu.guru'])
-            ->whereIn('pengampu_id', $siswa->pengampu()->select('id'))
-            ->orderBy('jam_mulai')
+        $kelasId = $siswa->kelasPada()?->id;
+
+        return Jadwal::with(['pengampu.mapel', 'pengampu.guru', 'guru', 'kelas'])
+            ->where(fn (Builder $q) => $q
+                ->whereIn('pengampu_id', $siswa->pengampu()->select('id'))
+                ->when($kelasId, fn (Builder $k) => $k->orWhere(fn (Builder $c) => $c->whereNull('pengampu_id')->where('kelas_id', $kelasId))))
+            ->urutWaktu()
             ->get()
             ->groupBy('hari');
     }

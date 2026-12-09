@@ -13,7 +13,7 @@ class Guru extends Model
 
     protected $table = 'guru';
 
-    protected $fillable = ['user_id', 'nip', 'nama', 'jenis_kelamin', 'no_hp', 'alamat'];
+    protected $fillable = ['user_id', 'kode', 'nip', 'nama', 'jenis_kelamin', 'no_hp', 'alamat'];
 
     public function user(): BelongsTo
     {
@@ -23,6 +23,11 @@ class Guru extends Model
     public function pengampu(): HasMany
     {
         return $this->hasMany(Pengampu::class);
+    }
+
+    public function jadwalKegiatan(): HasMany
+    {
+        return $this->hasMany(Jadwal::class, 'guru_id');
     }
 
     public function absensi(): HasMany

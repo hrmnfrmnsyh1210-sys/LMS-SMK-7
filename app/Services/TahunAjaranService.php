@@ -57,8 +57,8 @@ class TahunAjaranService
 
             foreach ($kelas->pengampu as $pengampu) {
                 $pengampuBaru = $kelasBaru->pengampu()->firstOrCreate(
-                    ['mapel_id' => $pengampu->mapel_id, 'tahun_ajaran_id' => $tujuan->id],
-                    ['guru_id' => $pengampu->guru_id]
+                    ['guru_id' => $pengampu->guru_id, 'mapel_id' => $pengampu->mapel_id, 'tahun_ajaran_id' => $tujuan->id],
+                    []
                 );
 
                 if (! $pengampuBaru->wasRecentlyCreated) {
@@ -67,7 +67,7 @@ class TahunAjaranService
 
                 $hasil['pengampu']++;
                 foreach ($pengampu->jadwal as $jadwal) {
-                    $pengampuBaru->jadwal()->create($jadwal->only(['hari', 'jam_mulai', 'jam_selesai', 'ruang']));
+                    $pengampuBaru->jadwal()->create($jadwal->only(['hari', 'jam_mulai', 'jam_selesai', 'slot_mulai', 'slot_selesai', 'ruang']));
                     $hasil['jadwal']++;
                 }
             }

@@ -142,11 +142,11 @@
                     @forelse ($jadwalHariIni as $j)
                         <li class="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
                             <span class="flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-blue-50 text-xs font-semibold text-blue-700">
-                                {{ substr($j->jam_mulai, 0, 5) }}<span class="font-normal text-blue-400">{{ substr($j->jam_selesai, 0, 5) }}</span>
+                                {{ $j->jam_singkat_mulai }}<span class="font-normal text-blue-400">{{ $j->jam_singkat_selesai }}</span>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <div class="truncate text-sm font-semibold text-slate-800">{{ $j->pengampu->mapel->nama_mapel }}</div>
-                                <div class="truncate text-xs text-slate-500">{{ $j->pengampu->guru->nama }}</div>
+                                <div class="truncate text-sm font-semibold text-slate-800">{{ $j->nama_kegiatan }}</div>
+                                <div class="truncate text-xs text-slate-500">{{ $j->nama_guru }}</div>
                             </div>
                         </li>
                     @empty

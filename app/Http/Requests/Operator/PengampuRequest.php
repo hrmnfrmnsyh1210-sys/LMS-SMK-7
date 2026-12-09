@@ -25,6 +25,7 @@ class PengampuRequest extends FormRequest
             'mapel_id' => [
                 'required', 'exists:mapel,id',
                 Rule::unique('pengampu')
+                    ->where('guru_id', $this->input('guru_id'))
                     ->where('kelas_id', $this->input('kelas_id'))
                     ->where('tahun_ajaran_id', $tahunId)
                     ->ignore($pengampu?->id),
@@ -35,7 +36,7 @@ class PengampuRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['mapel_id.unique' => 'Mata pelajaran ini sudah memiliki pengampu di kelas tersebut.'];
+        return ['mapel_id.unique' => 'Guru ini sudah mengampu mata pelajaran tersebut di kelas ini.'];
     }
 
     public function attributes(): array

@@ -100,7 +100,7 @@
                                 @if ($mengajarHariIni)
                                     @if (! $absenP)
                                         <span class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-xs">
-                                            <x-icon name="clock" class="h-3 w-3" /> Hari Ini · {{ substr($jadwalP->jam_mulai, 0, 5) }}
+                                            <x-icon name="clock" class="h-3 w-3" /> Hari Ini · {{ $jadwalP->jam }}
                                         </span>
                                     @elseif (! $absenP->jam_keluar)
                                         <span class="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-xs">
@@ -155,7 +155,7 @@
                                     <div class="flex items-center justify-between text-xs">
                                         <span class="inline-flex items-center gap-1.5 font-semibold text-blue-900">
                                             <x-icon name="clock" class="h-3.5 w-3.5 text-blue-600" />
-                                            {{ substr($jadwalP->jam_mulai, 0, 5) }} - {{ substr($jadwalP->jam_selesai, 0, 5) }}@if ($jadwalP->ruang) · {{ $jadwalP->ruang }}@endif
+                                            {{ $jadwalP->jam }}@if ($jadwalP->ruang) · {{ $jadwalP->ruang }}@endif
                                         </span>
                                         <span class="text-[11px] font-medium text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-full">
                                             Presensi Tertutup

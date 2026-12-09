@@ -20,14 +20,20 @@ class JadwalController extends Controller
     {
         $mode = $request->input('mode') === 'guru' ? 'guru' : 'kelas';
         $daftarKelas = Kelas::tahunAktif()->orderBy('nama_kelas')->get();
-        $daftarGuru = Guru::whereHas('pengampu', fn ($q) => $q->tahunAktif())->orderBy('nama')->get();
+        $daftarGuru = Guru::whereHas('pengampu', fn ($q) => $q->tahunAktif())
+            ->orWhereHas('jadwalKegiatan', fn ($q) => $q->whereHas('kelas', fn ($c) => $c->tahunAktif()))
+            ->orderBy('nama')
+            ->get();
 
         $pilihanId = $request->integer('id') ?: ($mode === 'kelas' ? $daftarKelas->first()?->id : $daftarGuru->first()?->id);
 
-        $jadwal = Jadwal::with(['pengampu.guru', 'pengampu.mapel', 'pengampu.kelas'])
-            ->whereHas('pengampu', fn ($q) => $q->tahunAktif()
-                ->where($mode === 'kelas' ? 'kelas_id' : 'guru_id', $pilihanId))
-            ->orderBy('jam_mulai')
+        $jadwal = Jadwal::with(['pengampu.guru', 'pengampu.mapel', 'pengampu.kelas', 'guru', 'kelas'])
+            ->when(
+                $mode === 'kelas',
+                fn ($q) => $q->untukKelas($pilihanId),
+                fn ($q) => $q->untukGuru($pilihanId)
+            )
+            ->urutWaktu()
             ->get()
             ->groupBy('hari');
 

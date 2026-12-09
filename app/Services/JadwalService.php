@@ -11,8 +11,12 @@ class JadwalService
      * Cari jadwal yang beririsan pada hari yang sama untuk kelas yang sama
      * atau guru yang sama. Mengembalikan pesan bentrok, atau null jika aman.
      */
-    public function cekBentrok(Pengampu $pengampu, string $hari, string $mulai, string $selesai, ?int $kecualiId = null): ?string
+    public function cekBentrok(Pengampu $pengampu, string $hari, ?string $mulai, ?string $selesai, ?int $kecualiId = null): ?string
     {
+        if (! $mulai || ! $selesai) {
+            return null;
+        }
+
         $bentrok = Jadwal::query()
             ->with(['pengampu.kelas', 'pengampu.guru', 'pengampu.mapel'])
             ->where('hari', $hari)

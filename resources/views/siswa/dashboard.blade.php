@@ -96,19 +96,25 @@
             </div>
             <ul class="space-y-3 px-4 pb-5 sm:px-6">
                 @forelse ($jadwalHariIni as $j)
-                    @php $p = $presensiHariIni->get($j->pengampu_id); @endphp
+                    @php $p = $j->pengampu_id ? $presensiHariIni->get($j->pengampu_id) : null; @endphp
                     <li class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 p-3">
                         <div class="flex items-center gap-3 min-w-0 flex-1">
                             <span class="flex h-11 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-blue-50 text-xs font-semibold text-blue-700">
-                                {{ substr($j->jam_mulai, 0, 5) }}<span class="font-normal text-blue-400">{{ substr($j->jam_selesai, 0, 5) }}</span>
+                                {{ $j->jam_singkat_mulai }}<span class="font-normal text-blue-400">{{ $j->jam_singkat_selesai }}</span>
                             </span>
                             <div class="min-w-0 flex-1">
-                                <a href="{{ route('siswa.mapel.show', $j->pengampu) }}" class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">{{ $j->pengampu->mapel->nama_mapel }}</a>
-                                <div class="truncate text-xs text-slate-500">{{ $j->pengampu->guru->nama }}@if ($j->ruang) · {{ $j->ruang }}@endif</div>
+                                @if ($j->pengampu)
+                                    <a href="{{ route('siswa.mapel.show', $j->pengampu) }}" class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">{{ $j->pengampu->mapel->nama_mapel }}</a>
+                                @else
+                                    <div class="truncate text-sm font-semibold text-slate-700">{{ $j->nama_kegiatan }}</div>
+                                @endif
+                                <div class="truncate text-xs text-slate-500">{{ $j->nama_guru }}@if ($j->ruang) · {{ $j->ruang }}@endif</div>
                             </div>
                         </div>
                         <div class="shrink-0">
-                            @if ($p)
+                            @if (! $j->pengampu)
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">Kegiatan</span>
+                            @elseif ($p)
                                 <x-badge :status="$p->status">{{ ucfirst($p->status) }}</x-badge>
                             @elseif ($sesiTerbukaPengampuIds->contains($j->pengampu_id))
                                 <button type="button"

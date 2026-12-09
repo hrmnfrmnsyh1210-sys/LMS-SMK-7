@@ -152,4 +152,22 @@ class AbsensiGuruTest extends TestCase
         $this->actingAs(Guru::factory()->create()->user)->get(route('operator.absensi-guru.index'))->assertForbidden();
         $this->actingAs(Kepsek::factory()->create()->user)->post(route('guru.absensi.masuk', $jadwal))->assertForbidden();
     }
+
+    public function test_jadwal_tanpa_jam_tetap_bisa_absen_masuk_dan_tampil_sebagai_jp(): void
+    {
+        $jadwal = Jadwal::factory()->create([
+            'hari' => 'Rabu',
+            'jam_mulai' => null,
+            'jam_selesai' => null,
+            'slot_mulai' => 2,
+            'slot_selesai' => 4,
+        ]);
+        $this->pada('11:00');
+        $this->actingAs($jadwal->pengampu->guru->user);
+
+        $this->get(route('guru.kelas.index'))->assertOk()->assertSee('JP 2–4');
+        $this->post(route('guru.absensi.masuk', $jadwal))->assertSessionHas('success');
+
+        $this->assertSame('hadir', $jadwal->absensiGuru()->first()->status);
+    }
 }

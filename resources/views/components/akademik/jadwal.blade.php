@@ -22,16 +22,16 @@
             <ul class="space-y-2 p-4">
                 @forelse ($jadwal->get($hari, collect()) as $j)
                     <li class="flex items-center gap-3">
-                        <span class="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-xs font-semibold {{ $warna[$j->pengampu->mapel_id % count($warna)] }}">
-                            {{ substr($j->jam_mulai, 0, 5) }}<span class="font-normal opacity-70">{{ substr($j->jam_selesai, 0, 5) }}</span>
+                        <span class="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-xs font-semibold {{ $j->pengampu ? $warna[$j->pengampu->mapel_id % count($warna)] : 'bg-slate-100 text-slate-600' }}">
+                            {{ $j->jam_singkat_mulai }}<span class="font-normal opacity-70">{{ $j->jam_singkat_selesai }}</span>
                         </span>
                         <div class="min-w-0 flex-1">
-                            @if ($tautanMapel)
+                            @if ($tautanMapel && $j->pengampu)
                                 <a href="{{ route('siswa.mapel.show', $j->pengampu) }}" class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">{{ $j->pengampu->mapel->nama_mapel }}</a>
                             @else
-                                <div class="truncate text-sm font-semibold text-slate-800">{{ $j->pengampu->mapel->nama_mapel }}</div>
+                                <div class="truncate text-sm font-semibold text-slate-800">{{ $j->nama_kegiatan }}</div>
                             @endif
-                            <div class="truncate text-xs text-slate-500">{{ $j->pengampu->guru->nama }}@if ($j->ruang) · {{ $j->ruang }}@endif</div>
+                            <div class="truncate text-xs text-slate-500">{{ $j->nama_guru }}@if ($j->ruang) · {{ $j->ruang }}@endif</div>
                         </div>
                     </li>
                 @empty

@@ -55,12 +55,16 @@ class AbsensiGuruService
             throw ValidationException::withMessages(['absensi' => 'Anda sudah absen masuk untuk kelas ini.']);
         }
 
-        $mulai = $this->waktu($jadwal->jam_mulai);
-        if (now()->lt($mulai->copy()->subMinutes(self::BUKA_SEBELUM_MENIT))) {
-            throw ValidationException::withMessages(['absensi' => 'Absen masuk baru dibuka '.self::BUKA_SEBELUM_MENIT.' menit sebelum pelajaran dimulai.']);
-        }
-        if (now()->gt($this->waktu($jadwal->jam_selesai))) {
-            throw ValidationException::withMessages(['absensi' => 'Jam pelajaran ini sudah berakhir.']);
+        $status = 'hadir';
+        if ($jadwal->jam_mulai && $jadwal->jam_selesai) {
+            $mulai = $this->waktu($jadwal->jam_mulai);
+            if (now()->lt($mulai->copy()->subMinutes(self::BUKA_SEBELUM_MENIT))) {
+                throw ValidationException::withMessages(['absensi' => 'Absen masuk baru dibuka '.self::BUKA_SEBELUM_MENIT.' menit sebelum pelajaran dimulai.']);
+            }
+            if (now()->gt($this->waktu($jadwal->jam_selesai))) {
+                throw ValidationException::withMessages(['absensi' => 'Jam pelajaran ini sudah berakhir.']);
+            }
+            $status = now()->gt($mulai->copy()->addMinutes($this->toleransi())) ? 'terlambat' : 'hadir';
         }
 
         $jam = now()->format('H:i:s');
@@ -69,7 +73,7 @@ class AbsensiGuruService
             'jadwal_id' => $jadwal->id,
             'tanggal' => today(),
             'jam_masuk' => $jam,
-            'status' => now()->gt($mulai->copy()->addMinutes($this->toleransi())) ? 'terlambat' : 'hadir',
+            'status' => $status,
             'ip_masuk' => $ip,
             'materi' => $materi,
             'aktivitas' => $aktivitas,
@@ -144,7 +148,9 @@ class AbsensiGuruService
                 $materi = $a?->materi ?: $p?->materi;
                 $tugas = $a?->aktivitas ?: $p?->tugas;
                 $dokumentasi = $a?->dokumentasi ?: $p?->dokumentasi;
-                $berakhir = Carbon::parse($tanggal->toDateString().' '.$j->jam_selesai)->isPast();
+                $berakhir = $j->jam_selesai
+                    ? Carbon::parse($tanggal->toDateString().' '.$j->jam_selesai)->isPast()
+                    : ($tanggal->isPast() && ! $tanggal->isToday());
 
                 return [
                     'jadwal' => $j,
@@ -176,7 +182,7 @@ class AbsensiGuruService
             for ($tgl = $awal->copy(); $tgl->lte($akhir) && $tgl->lte(today()); $tgl->addDay()) {
                 $hari = Jadwal::hariDari($tgl);
                 $jumlah += $jadwal->filter(fn (Jadwal $j) => $j->hari === $hari
-                    && Carbon::parse($tgl->toDateString().' '.$j->jam_selesai)->isPast())->count();
+                    && ($j->jam_selesai ? Carbon::parse($tgl->toDateString().' '.$j->jam_selesai)->isPast() : ! $tgl->isToday()))->count();
             }
 
             return $jumlah;
@@ -208,12 +214,12 @@ class AbsensiGuruService
             ->with(['pengampu.guru', 'pengampu.kelas', 'pengampu.mapel'])
             ->whereHas('pengampu', fn ($q) => $q->tahunAktif()
                 ->when($cari, fn ($q) => $q->whereHas('guru', fn ($q) => $q->where('nama', 'like', "%{$cari}%")->orWhere('nip', 'like', "%{$cari}%"))))
-            ->orderBy('jam_mulai');
+            ->urutWaktu();
     }
 
     private function pastikanJadwalHariIni(Guru $guru, Jadwal $jadwal): void
     {
-        abort_unless($jadwal->pengampu->guru_id === $guru->id, 403, 'Jadwal ini bukan milik Anda.');
+        abort_unless($jadwal->pengampu?->guru_id === $guru->id, 403, 'Jadwal ini bukan milik Anda.');
 
         if ($jadwal->hari !== Jadwal::hariDari(today())) {
             throw ValidationException::withMessages(['absensi' => 'Jadwal ini bukan untuk hari ini.']);

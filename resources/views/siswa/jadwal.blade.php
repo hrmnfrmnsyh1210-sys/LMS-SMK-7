@@ -31,7 +31,7 @@
                 {{-- Daftar mata pelajaran --}}
                 <ul class="space-y-2 p-3">
                     @forelse ($jadwal->get($hari, collect()) as $j)
-                        @php $p = $isHariIni ? $presensiHariIni->get($j->pengampu_id) : null; @endphp
+                        @php $p = ($isHariIni && $j->pengampu_id) ? $presensiHariIni->get($j->pengampu_id) : null; @endphp
                         <li @class([
                             'flex items-center gap-3 rounded-2xl p-2.5 transition',
                             'bg-blue-50/50' => $isHariIni && ! $p,
@@ -41,19 +41,23 @@
                             'hover:bg-slate-50' => ! $isHariIni,
                         ])>
                             {{-- Jam --}}
-                            <span class="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-xs font-semibold {{ $warna[$j->pengampu->mapel_id % count($warna)] }}">
-                                {{ substr($j->jam_mulai, 0, 5) }}
-                                <span class="font-normal opacity-70">{{ substr($j->jam_selesai, 0, 5) }}</span>
+                            <span class="flex h-12 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-xs font-semibold {{ $j->pengampu ? $warna[$j->pengampu->mapel_id % count($warna)] : 'bg-slate-100 text-slate-600' }}">
+                                {{ $j->jam_singkat_mulai }}
+                                <span class="font-normal opacity-70">{{ $j->jam_singkat_selesai }}</span>
                             </span>
 
                             {{-- Info mapel --}}
                             <div class="min-w-0 flex-1">
-                                <a href="{{ route('siswa.mapel.show', $j->pengampu) }}"
-                                   class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">
-                                    {{ $j->pengampu->mapel->nama_mapel }}
-                                </a>
+                                @if ($j->pengampu)
+                                    <a href="{{ route('siswa.mapel.show', $j->pengampu) }}"
+                                       class="block truncate text-sm font-semibold text-slate-800 hover:text-blue-700">
+                                        {{ $j->pengampu->mapel->nama_mapel }}
+                                    </a>
+                                @else
+                                    <div class="truncate text-sm font-semibold text-slate-700">{{ $j->nama_kegiatan }}</div>
+                                @endif
                                 <div class="truncate text-xs text-slate-500">
-                                    {{ $j->pengampu->guru->nama }}@if ($j->ruang) · {{ $j->ruang }}@endif
+                                    {{ $j->nama_guru }}@if ($j->ruang) · {{ $j->ruang }}@endif
                                 </div>
                                 @if ($isHariIni && $p)
                                     <div class="mt-0.5 text-[11px] text-slate-400">
@@ -62,8 +66,8 @@
                                 @endif
                             </div>
 
-                            {{-- Status / tombol absen (hanya hari ini) --}}
-                            @if ($isHariIni)
+                            {{-- Status / tombol absen (hanya hari ini & mata pelajaran) --}}
+                            @if ($isHariIni && $j->pengampu)
                                 @if ($p)
                                     <x-badge :status="$p->status" class="shrink-0" />
                                 @elseif ($sesiTerbukaPengampuIds->contains($j->pengampu_id))
@@ -81,6 +85,8 @@
                                         <x-icon name="clock" class="h-3 w-3" /> Menunggu Guru
                                     </span>
                                 @endif
+                            @elseif (! $j->pengampu)
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 shrink-0">Kegiatan</span>
                             @endif
                         </li>
                     @empty

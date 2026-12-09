@@ -23,7 +23,7 @@ class PenugasanJadwalTest extends TestCase
         $this->actingAs($this->operator());
     }
 
-    public function test_plotting_pengampu_dan_mapel_kelas_tidak_boleh_ganda(): void
+    public function test_plotting_pengampu_mendukung_multi_guru_dan_menolak_duplikat_persis(): void
     {
         $kelas = Kelas::factory()->create();
         $mapel = Mapel::factory()->create();
@@ -33,11 +33,17 @@ class PenugasanJadwalTest extends TestCase
             'guru_id' => $guruA->id, 'mapel_id' => $mapel->id, 'kelas_id' => $kelas->id,
         ])->assertSessionHasNoErrors();
 
+        // Guru berbeda untuk mapel dan kelas yang sama diperbolehkan (team teaching).
         $this->post(route('operator.pengampu.store'), [
             'guru_id' => $guruB->id, 'mapel_id' => $mapel->id, 'kelas_id' => $kelas->id,
-        ])->assertSessionHasErrors(['mapel_id' => 'Mata pelajaran ini sudah memiliki pengampu di kelas tersebut.']);
+        ])->assertSessionHasNoErrors();
 
-        $this->assertSame(1, Pengampu::count());
+        // Kombinasi guru + mapel + kelas yang sama persis ditolak.
+        $this->post(route('operator.pengampu.store'), [
+            'guru_id' => $guruA->id, 'mapel_id' => $mapel->id, 'kelas_id' => $kelas->id,
+        ])->assertSessionHasErrors(['mapel_id' => 'Guru ini sudah mengampu mata pelajaran tersebut di kelas ini.']);
+
+        $this->assertSame(2, Pengampu::count());
     }
 
     public function test_memasukkan_banyak_siswa_ke_kelas_sekaligus(): void
@@ -131,5 +137,25 @@ class PenugasanJadwalTest extends TestCase
                 "Jadwal #{$j->id} bentrok"
             );
         }
+    }
+
+    public function test_jadwal_kegiatan_tanpa_mapel_tampil_di_operator_jadwal(): void
+    {
+        $kelas = Kelas::factory()->create(['nama_kelas' => 'X AKL A']);
+        $guru = Guru::factory()->create(['nama' => 'Budi Wali']);
+        Jadwal::create([
+            'kelas_id' => $kelas->id,
+            'guru_id' => $guru->id,
+            'kegiatan' => 'Upacara Bendera / Pembinaan Wali Kelas',
+            'hari' => 'Senin',
+            'slot_mulai' => 1,
+            'slot_selesai' => 1,
+        ]);
+
+        $this->get(route('operator.jadwal.index', ['mode' => 'kelas', 'id' => $kelas->id]))
+            ->assertOk()
+            ->assertSee('Upacara Bendera / Pembinaan Wali Kelas')
+            ->assertSee('Budi Wali')
+            ->assertSee('JP 1');
     }
 }
