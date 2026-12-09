@@ -9,6 +9,7 @@ use App\Models\Guru;
 use App\Models\Jurusan;
 use App\Models\Kepsek;
 use App\Models\Siswa;
+use App\Models\UcapanHariBesar;
 use App\Services\AsistenAiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class WebsiteController extends Controller
             'jurusan' => Jurusan::orderBy('kode')->get(),
             'berita' => Berita::terbit()->latest('diterbitkan_pada')->limit(3)->get(),
             'galeri' => Galeri::terurut()->limit(8)->get(),
+            'ucapan' => UcapanHariBesar::tampil()->get(),
             'namaKepsek' => Kepsek::value('nama'),
         ]);
     }

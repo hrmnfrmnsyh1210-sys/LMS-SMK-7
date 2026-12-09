@@ -91,6 +91,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
             Route::put('website', [Operator\KontenWebsiteController::class, 'update'])->name('website.update');
             Route::resource('berita', Operator\BeritaController::class)->except('show')->parameters(['berita' => 'berita']);
             Route::resource('galeri', Operator\GaleriController::class)->except('show')->parameters(['galeri' => 'galeri']);
+            Route::resource('ucapan', Operator\UcapanHariBesarController::class)->except('show')->parameters(['ucapan' => 'ucapan']);
 
             // Laporan & absensi guru
             Route::get('absensi-guru', AbsensiGuruController::class)->name('absensi-guru.index');

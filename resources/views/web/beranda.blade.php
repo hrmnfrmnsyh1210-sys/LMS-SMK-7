@@ -110,6 +110,80 @@
         </div>
     </section>
 
+    {{-- ================= MODAL UCAPAN HARI BESAR ================= --}}
+    @if ($ucapan->isNotEmpty())
+        @php $kunciUcapan = 'ucapan_ditutup_'.$ucapan->pluck('id')->implode('-'); @endphp
+        <div x-data="{
+                 terbuka: ! sessionStorage.getItem(@js($kunciUcapan)),
+                 aktif: 0,
+                 total: {{ $ucapan->count() }},
+                 tutup() {
+                     this.terbuka = false;
+                     sessionStorage.setItem(@js($kunciUcapan), '1');
+                 }
+             }"
+             @keydown.escape.window="if (terbuka) tutup()">
+            <template x-teleport="body">
+                <div x-show="terbuka" x-cloak x-transition.opacity.duration.200ms
+                     class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/75 p-4 backdrop-blur-xs"
+                     @click.self="tutup()" role="dialog" aria-modal="true" aria-label="Ucapan Hari Besar">
+                    <div x-show="terbuka" x-transition.scale.95.duration.200ms
+                         class="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+                        <button type="button" @click="tutup()"
+                                class="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-navy-950/70 text-white backdrop-blur transition hover:bg-navy-950"
+                                aria-label="Tutup ucapan">
+                            <x-icon name="x" class="h-5 w-5" />
+                        </button>
+
+                        <div class="overflow-y-auto">
+                            @foreach ($ucapan as $idx => $item)
+                                <div x-show="aktif === {{ $idx }}" @if ($idx > 0) x-cloak @endif>
+                                    <div class="flex items-center justify-center bg-slate-900/5 p-3 sm:p-4">
+                                        <img src="{{ file_url($item->gambar) }}" alt="{{ $item->judul }}"
+                                             class="mx-auto max-h-[70vh] w-auto max-w-full rounded-lg object-contain">
+                                    </div>
+                                    <div class="space-y-1.5 border-t border-slate-100 px-5 py-4 sm:px-6">
+                                        <div class="flex items-center gap-2 text-xs font-semibold text-navy-700">
+                                            <x-icon name="star" class="h-4 w-4 text-kuning-500" /> Ucapan Hari Besar
+                                        </div>
+                                        <h2 class="font-display text-lg font-bold text-navy-900 sm:text-xl">{{ $item->judul }}</h2>
+                                        @if ($item->keterangan)
+                                            <p class="text-sm leading-relaxed text-slate-600">{{ $item->keterangan }}</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if ($ucapan->count() > 1)
+                            <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-5 py-3">
+                                <div class="flex items-center gap-1.5">
+                                    @foreach ($ucapan as $idx => $item)
+                                        <button type="button" @click="aktif = {{ $idx }}"
+                                                :class="aktif === {{ $idx }} ? 'w-6 bg-navy-800' : 'w-2 bg-slate-300 hover:bg-slate-400'"
+                                                class="h-2 rounded-full transition-all" aria-label="Ucapan {{ $idx + 1 }}"></button>
+                                    @endforeach
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" @click="aktif = (aktif - 1 + total) % total"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
+                                            aria-label="Sebelumnya">
+                                        <x-icon name="arrow-left" class="h-4 w-4" />
+                                    </button>
+                                    <button type="button" @click="aktif = (aktif + 1) % total"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100"
+                                            aria-label="Berikutnya">
+                                        <x-icon name="arrow-right" class="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </template>
+        </div>
+    @endif
+
     {{-- ================= PPDB ================= --}}
     @if ($sekolah['web_ppdb_aktif'] === '1')
         <section class="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
