@@ -1,0 +1,8 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Proyek Laravel dideploy ke public_html, sedangkan front controller ada di public/.
+    # Arahkan semua permintaan ke folder public tanpa mengubah URL di browser.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
