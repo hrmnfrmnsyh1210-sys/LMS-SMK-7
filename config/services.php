@@ -28,10 +28,10 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // LLM dari SumoPod (API kompatibel OpenAI). Fitur AI nonaktif bila key kosong.
+    // LLM dari SumoPod (API kompatibel OpenAI). Key bawaan dipakai bila AI_API_KEY kosong.
     'ai' => [
         'base_url' => env('AI_BASE_URL', 'https://ai.sumopod.com/v1'),
-        'key' => env('AI_API_KEY'),
+        'key' => env('AI_API_KEY') ?: 'sk-aTNiHCnNAo-SRlVViLBmJg',
         'model' => env('AI_MODEL', 'gpt-4o-mini'),
         'timeout' => (int) env('AI_TIMEOUT', 60),
     ],
